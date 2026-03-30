@@ -1172,7 +1172,7 @@ public partial class OrderController : BaseAdminController
         return RedirectToAction("Edit", new { id = order.Id });
     }
 
-    [HttpPost, ActionName("Edit")]
+[HttpPost, ActionName("Edit")]
     [FormValueRequired(FormValueRequirement.StartsWith, "btnSaveOrderItem")]
     [CheckPermission(StandardPermission.Orders.ORDERS_CREATE_EDIT_DELETE)]
     public virtual async Task<IActionResult> EditOrderItem(int id, IFormCollection form)
@@ -1194,6 +1194,10 @@ public partial class OrderController : BaseAdminController
 
         var orderItem = await _orderService.GetOrderItemByIdAsync(orderItemId)
             ?? throw new ArgumentException("No order item found with the specified id");
+
+        //verify the order item belongs to the specified order
+        if (orderItem.OrderId != order.Id)
+            throw new ArgumentException("Order item does not belong to the specified order");
 
         if (!decimal.TryParse(form["pvUnitPriceInclTax" + orderItemId], out var unitPriceInclTax))
             unitPriceInclTax = orderItem.UnitPriceInclTax;
